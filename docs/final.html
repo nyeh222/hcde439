@@ -13,35 +13,451 @@
     <h1>Starry Night</h1>
     <div class="header">
       <img src="final-sketch.jpg" />
+      <img src="final-media/hcde439-final-outside.JPG" />
     </div>
     <br>
     <div>
       <h2>What it does and my motivation</h2>
-      <p>Starry Night is a real-time night light that helps me light up my room at night and set designated sleeping times. 
-        It responds to a remote control by changing colors depending on which button is pressed, 
-        and based on the inner clock it turns on/off and plays a sound that also doubles as an alarm.</p>
+      <iframe width="560" height="315" src="https://www.youtube.com/embed/rkOxF71G5sc?si=ZqksLxKBs482iFre" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      <p>Starry night acts as a night light for my room and as an alarm for when I should sleep and wake up/get up from bed as I tend to linger in my bed before I sleep and when I wake up. 
+         Using the real time clock, starry night plays a tune and turns on the night light at the start of the night cycle and plays another tune and turns off the light at the end of the night cycle. 
+         During the night cycle, I can change the color of the light with a remote.
+      </p>
       <br>
-      <h2>Bill of Materials</h2>
+      <h2>Technical Implementation</h2>
+      <br>
+      <h3>Bill of Materials</h3>
       <ul>
-        <li>Remote control & remote control sensor (for changing color and sensing button presses)</li>
-        <li>Real-time clock (for keeping track of time)</li>
-        <li>RGB LEDs (for the night light)</li>
-        <li>Passive buzzer (for alarm sounds)</li>
-        <li>Assorted resistors (for current-limiting)</li>
-        <li>Arduino board, bread board, jumper wires (to program and build circuit)</li>
-        <li>USB power supply (for powering the project)</li>
-        <li>Cardboard or 3D printing (for housing circuit)</li>
+        <li>IR Remote control & IR Receiver Module (for changing color and sensing button presses)</li>
+        <li>DS1307 RTC module (for keeping track of time)</li>
+        <li>1 RGB LED (for the night light)</li>
+        <li>1 Passive buzzer (for alarm sounds)</li>
+        <li>3 330 ohm resistors (for current-limiting)</li>
+        <li>Elegoo Uno R3, mini bread board, jumper wires (to program and build circuit)</li>
+        <li>5V USB power supply (for powering the project)</li>
+        <li>Cardboard (for housing circuit)</li>
       </ul>
       <br>
-      <h2>Timeline and Contingencies</h2>
-      <ul>
-        <li>Draw a schematic, calculate any needed resistor values, pseudocode</li>
-        <li>Test buzzer, LEDs, remote control, and RTC to understand how it works</li>
-        <li>Build and program circuit and test</li>
-        <li>Test and create some container/housing for circuit</li>
-        <li>If the remote control doesn’t work, I’ll use a button to switch states</li>
-        <li>If the real-time clock doesn’t work, I’ll use a photoresistor</li>
-      </ul>
+      <h3>Schematics and Diagrams</h3>
+      <img src="final-media/hcde439-final-schematic.jpeg" />
+      <p>Starry night acts as a night light for my room and as an alarm for when I should sleep and wake up/get up from bed as I tend to linger in my bed before I sleep and when I wake up. 
+         Using the real time clock, starry night plays a tune and turns on the night light at the start of the night cycle and plays another tune and turns off the light at the end of the night cycle. 
+         During the night cycle, I can change the color of the light with a remote.
+      </p>
+      <br>
+      <img src="final-media/hcde439-final-components.jpeg" />
+      <p>Starry night acts as a night light for my room and as an alarm for when I should sleep and wake up/get up from bed as I tend to linger in my bed before I sleep and when I wake up. 
+         Using the real time clock, starry night plays a tune and turns on the night light at the start of the night cycle and plays another tune and turns off the light at the end of the night cycle. 
+         During the night cycle, I can change the color of the light with a remote.
+      </p>
+      <br>
+      <img src="final-media/hcde439-final-remote.jpeg" />
+      <p>Starry night acts as a night light for my room and as an alarm for when I should sleep and wake up/get up from bed as I tend to linger in my bed before I sleep and when I wake up. 
+         Using the real time clock, starry night plays a tune and turns on the night light at the start of the night cycle and plays another tune and turns off the light at the end of the night cycle. 
+         During the night cycle, I can change the color of the light with a remote.
+      </p>
+      <br>
+      <h3>Circuit and Wiring</h3>
+      <img src="final-media/hcde439-final-wiring.JPG" height="400"/>
+      <p>Starry night acts as a night light for my room and as an alarm for when I should sleep and wake up/get up from bed as I tend to linger in my bed before I sleep and when I wake up. 
+         Using the real time clock, starry night plays a tune and turns on the night light at the start of the night cycle and plays another tune and turns off the light at the end of the night cycle. 
+         During the night cycle, I can change the color of the light with a remote.
+      </p>
+      <br>
+      <h3>Code</h3>
+      <button type="button" class="collapsible">Arduino Sketch Code</button>
+      <div class="content">
+        <p>
+          <pre>
+            <code>
+// library needed to access I2C
+#include < Wire.h>
+// add a library to use the RTC
+#include < I2C_RTC.h>
+// add a library to use IR receiver and remote
+#include < IRremote.hpp>
+// if this code is copied and pasted into the Arduino IDE, delete the space right after the opening bracket
+
+// create constants for the pins of each component
+const int remote = 2;
+const int red = 3;
+const int grn = 5;
+const int blue = 6;
+const int buzzer = 8;
+
+// creates/establishes the RTC object
+static DS1307 RTC;
+
+// variables used to migate possible debounce from pressing the button on the remote
+unsigned long lastPressed = 0;
+const int buttonDelay = 500;
+
+// define notes that will used for the buzzer
+#define NOTE_F5  698
+#define NOTE_G5  784
+#define NOTE_GS5 831
+#define NOTE_A5  880
+#define NOTE_B5  988
+#define NOTE_C6  1047
+#define NOTE_D6  1175
+
+// create an array that carries the melody that will play at the start of "night"
+int nightMelody[] = {
+  NOTE_D6, NOTE_C6, NOTE_GS5, 
+  NOTE_D6, NOTE_C6, NOTE_GS5, 
+  NOTE_D6, NOTE_C6, NOTE_G5, NOTE_F5, NOTE_G5
+};
+
+// create an array that carries the duration of notes that will play at the start of "night"
+int nightNoteDurations[] = {
+  674, 674, 674,
+  674, 674, 674,
+  674, 674, 332, 332, 1500
+};
+
+// create an array that carries the melody that will play at the start of "day"
+int dayMelody[] = {
+  NOTE_D6, NOTE_A5, 
+  NOTE_D6, NOTE_A5, NOTE_B5, 
+  NOTE_D6
+};
+
+// create an array that carries the duration of notes that will play at the start of "day"
+int dayNoteDurations[] = {
+  674, 1348,
+  674, 674, 674,
+  1600
+};
+
+//constants used to set the start of night time (hour, minute, and seconds)
+const int nightHr = 0;
+const int nightMin = 0;
+const int nightSec = 0;
+
+//constants used to set the start of day time (hour, minute, and seconds)
+const int dayHr = 10;
+const int dayMin = 0;
+const int daySec = 0;
+
+void setup() {
+  // put your setup code here, to run once:
+  // set up RGB LED as an output
+  pinMode(red, OUTPUT);
+  pinMode(grn, OUTPUT);
+  pinMode(blue, OUTPUT);
+
+  // allow serial moniter
+  Serial.begin(9600);
+  // establish the remote pin as an input
+  IrReceiver.begin(remote, ENABLE_LED_FEEDBACK);
+
+  //ensures that RTC continues running while serial is running
+  while(!Serial);
+    RTC.begin();
+  // code to set RTC time if it become inaccurate
+  // RTC.setDate(3, 12, 2026);
+	// RTC.setTime(23, 7, 0);
+}
+
+void loop() {
+  // variables to get the time from the RTC
+  // the hour of current time
+  int hour = RTC.getHours();
+  // the minute of current time
+  int min = RTC.getMinutes();
+  // the second of current time
+  int sec = RTC.getSeconds();
+
+  // checks if the current time matches the start of night time
+  if(hour == nightHr && min == nightMin && sec == nightSec){
+    //turns the LED on and set it to white
+    analogWrite(red, 255);
+    analogWrite(grn, 255);
+    analogWrite(blue, 255);
+
+    // runs through the night melody to be played
+    for (int note = 0; note < 11; note++) {
+      // stops the IR receiver timer to be able to use the buzzer
+      IrReceiver.stopTimer();
+
+      // tells the buzzer to play a specific pitch
+      tone(buzzer, nightMelody[note]);
+      // lets the tone run for a certain amount of milliseconds
+      delay(nightNoteDurations[note]);
+
+      // stop the tone playing
+      noTone(buzzer);
+
+      // restarts the IR reciever timer to use the IR remote and receiver
+      IrReceiver.restartTimer();
+    }
+    // ensures that no residual sound is coming from the buzzer
+    noTone(buzzer);
+  }
+
+  // checks if the current time is within the range of night time and day time
+  if(hour >= nightHr && hour < dayHr && min >= nightMin && sec >= nightSec){
+
+    // check for a code that is sent by a button press
+    if (IrReceiver.decode()) {
+      //check for debounce
+      if (millis() >= (lastPressed + buttonDelay)) {
+        // reset lastPressed time
+        lastPressed = millis();
+
+        // button 0 changes led to white
+        if (IrReceiver.decodedIRData.command == 0x16) {
+          // Stops IR timer, which is also used by analogWrite, to change LED
+          IrReceiver.stopTimer(); 
+          // change led to white
+          analogWrite(red, 255);
+          analogWrite(grn, 255);
+          analogWrite(blue, 255);
+          // small delay to allow time for LED
+          delay(8);
+          // Resume IR timer to continue recieving IR signals
+          IrReceiver.restartTimer();
+        }
+        // button 1 changes led to red
+        if (IrReceiver.decodedIRData.command == 0xC) {
+          // Stops IR timer, which is also used by analogWrite, to change LED
+          IrReceiver.stopTimer(); 
+          // change led to red
+          analogWrite(red, 255);
+          analogWrite(grn, 0);
+          analogWrite(blue, 0);
+          // small delay to allow time for LED
+          delay(8);
+          // Resume IR timer to continue recieving IR signals
+          IrReceiver.restartTimer();
+        }
+        // button 2 changes led to orange
+        if (IrReceiver.decodedIRData.command == 0x18) {
+          // Stops IR timer, which is also used by analogWrite, to change LED
+          IrReceiver.stopTimer(); 
+          // change led to orange
+          analogWrite(red, 255);
+          analogWrite(grn, 18);
+          analogWrite(blue, 0);
+          // small delay to allow time for LED
+          delay(8);
+          // Resume IR timer to continue recieving IR signals
+          IrReceiver.restartTimer();
+        }
+        // button 3 changes led to yellow
+        if (IrReceiver.decodedIRData.command == 0x5E) {
+          // Stops IR timer, which is also used by analogWrite, to change LED
+          IrReceiver.stopTimer(); 
+          // change led to yellow
+          analogWrite(red, 255);
+          analogWrite(grn, 101);
+          analogWrite(blue, 0);
+          // small delay to allow time for LED
+          delay(8);
+          // Resume IR timer to continue recieving IR signals
+          IrReceiver.restartTimer();
+        }
+        // button 4 changes led to green
+        if (IrReceiver.decodedIRData.command == 0x8) {
+          // Stops IR timer, which is also used by analogWrite, to change LED
+          IrReceiver.stopTimer(); 
+          // change led to green
+          analogWrite(red, 0);
+          analogWrite(grn, 255);
+          analogWrite(blue, 0);
+          // small delay to allow time for LED
+          delay(8);
+          // Resume IR timer to continue recieving IR signals
+          IrReceiver.restartTimer();
+        }
+        // button 5 changes led to teal
+        if (IrReceiver.decodedIRData.command == 0x1C) {
+          // Stops IR timer, which is also used by analogWrite, to change LED
+          IrReceiver.stopTimer(); 
+          // change led to teal
+          analogWrite(red, 106);
+          analogWrite(grn, 255);
+          analogWrite(blue, 252);
+          // small delay to allow time for LED
+          delay(8);
+          // Resume IR timer to continue recieving IR signals
+          IrReceiver.restartTimer();
+        }
+        // button 6 changes led to blue
+        if (IrReceiver.decodedIRData.command == 0x5A) {
+          // Stops IR timer, which is also used by analogWrite, to change LED
+          IrReceiver.stopTimer(); 
+          // change led to blue
+          analogWrite(red, 0);
+          analogWrite(grn, 0);
+          analogWrite(blue, 255);
+          // small delay to allow time for LED
+          delay(8);
+          // Resume IR timer to continue recieving IR signals
+          IrReceiver.restartTimer();
+        }
+        
+        // button 7 changes led to purple/pink
+        if (IrReceiver.decodedIRData.command == 0x42) {
+          // Stops IR timer, which is also used by analogWrite, to change LED
+          IrReceiver.stopTimer(); 
+          // change led to pink
+          analogWrite(red, 255);
+          analogWrite(grn, 0);
+          analogWrite(blue, 254);
+          // small delay to allow time for LED
+          delay(8);
+          // Resume IR timer to continue recieving IR signals
+          IrReceiver.restartTimer();
+        }
+        
+      }
+      // allow remote to continue recieving new signals
+      IrReceiver.resume();
+
+    }
+  
+  
+  }
+
+  // checks if the current time matches the start of day time
+  if (hour == dayHr && min == dayMin && sec == daySec){
+    // runs through the night melody to be played
+    for (int note = 0; note < 6; note++) { 
+      // tells the buzzer to play a specific pitch
+      tone(buzzer, dayMelody[note]);
+      // lets the tone run for a certain amount of milliseconds
+      delay(dayNoteDurations[note]);
+
+      // Stop the tone playing:
+      noTone(buzzer);
+
+    }
+    // ensures no residual sound comes from the buzzer after the melody
+    noTone(buzzer);
+    // turns off led
+    analogWrite(red, 0);
+    analogWrite(grn, 0);
+    analogWrite(blue, 0);
+  }
+
+}
+            </code>
+          </pre>
+        </p>
+      </div>
+      <script>
+      var coll = document.getElementsByClassName("collapsible");
+      var i;
+
+      for (i = 0; i < coll.length; i++) {
+        coll[i].addEventListener("click", function() {
+          this.classList.toggle("active");
+          var content = this.nextElementSibling;
+          if (content.style.display === "block") {
+            content.style.display = "none";
+          } else {
+            content.style.display = "block";
+          }
+        });
+      }
+      </script>
+      <br>
+      <br>
+      <h3>Technical Write Up</h3>
+      <p>Starry night acts as a night light for my room and as an alarm for when I should sleep and wake up/get up from bed as I tend to linger in my bed before I sleep and when I wake up. 
+         Using the real time clock, starry night plays a tune and turns on the night light at the start of the night cycle and plays another tune and turns off the light at the end of the night cycle. 
+         During the night cycle, I can change the color of the light with a remote.
+      </p>
+      <br>
+      <br>
+      <h2>Process</h2>
+      <img src="final-sketch.jpg" />
+      <p>When brainstorming ideas for the final project, I thought of all kinds of things such as an ingredient tracker, chore tracker, snack tracker, 
+        but I ultimately decided to make a night light as the one I had gotten was too bright and illuminated half of my room. 
+        At first, for one of the functions of this nightlight, I thought for it to play music (specifically my sleep music playlist), 
+        but I then realized that that would require the nightlight to be connected to my computer for it to access the playlist. 
+        As I wanted something to be attached to the wall and that could be left alone in my room, I quickly crossed out the function of playing music. 
+        However, I did still want to do something with sound and searched my Arduino kit to see it had a buzzer capable of playing different pitches. 
+        From this discovery, I decided I could make this buzzer a fun little alarm for my nightlight for when the light turns on and when it turns off.
+        <br>
+        <br>
+        I debated whether or not I should use a photoresistor to trigger the light on or off but if I use the buzzer as the indicator for when the light turns on or off, it’ll get really annoying really fast. 
+        So I fully switched to the idea of making this nightlight also an alarm and using the real-time clock to keep track of time for the alarm. Alarm for what? Hopefully my sleep schedule. 
+        If it’s my sleep schedule, the nightlight will chime when I should go to sleep and alarm me when I wake up.
+        <br>
+        <br>
+        For the actual light of the nightlight, I wanted to be able to choose colors. 
+        Having just one color for a nightlight is kind of boring and so I wanted a way to change the color of my nightlight. 
+        Conveniently, there was an IR remote in my Arduino kit that I could use.
+        <br>
+        <br>
+        Before building the circuit or even drawing the schematic, I had to do some research. The buzzer, real-time clock, and IR remote were components we hadn’t used in lecture before 
+        and I wanted to search up datasheets and tutorials to better understand the components I was working with. For both the buzzer and the IR remote, I found someone’s tutorial or 
+        documentation of their project with these certain components that I could follow myself. For the real-time clock, I found video tutorials on how to use the clock. 
+        (All references will be in the reference section below.) 
+        Once I had all the information, I took notes (see 2nd and 3rd images in the Schematics and Diagrams section) and finally built my schematic.
+        <br>
+        <br>
+        Once my schematic was done, I built my circuit off of the schematic I drew. Then I started coding and testing individual components while it was all in one circuit. 
+        (I realize now that I should have tested each component individually on a circuit and not each individual component while it was all together in the circuit.) 
+        This is where I ran into my first issue. My RGB LED was not turning green for some reason, and the buzzer was creating sound when I had no code for the buzzer. 
+        After about an hour of messing around with the code and a night’s sleep, I realized that I never plugged power and ground from the breadboard back into the Arduino. Big oops! 
+        I was really lucky to not have fried anything on my circuit. Once I fixed that issue, the LED and buzzer worked just fine. 
+        <br>
+        <br>
+        Then I started working with the IR remote and receiver. While the tutorial I followed had the unique codes that correspond to each remote button, 
+        I double-checked my remote to make sure it had the same codes (spoiler alert, it did). 
+        With that out of the way, I made the LED each color of the rainbow with each color corresponding to a different remote button. From here I ran into an issue; 
+        every time I cycled my LED from red to purple, the remote would stop responding after it reached blue. In the initial stages of my debugging, 
+        I thought the button on the remote was the issue. However, when I switched the button for blue, I still ran into the same problem. I finally decided to 
+        scour the IR remote library documentation to see if there were any answers, which I found out that the IR remote library was incompatible with analogWrite and tone functions 
+        (the former I needed to use in order to be able to change colors on the LED and the latter I needed to use for the buzzer). Luckily, the library had a workaround which was to 
+        temporarily stop the IR remote and quickly resume it after the LED or buzzer changed. 
+        Once I was able to work the IR remote around, it worked as I expected it to.
+        <br>
+        <br>
+        After finishing the IR remote, I moved on to the real-time clock. For the real-time clock, I worked on the auto set time example that came with the library I was working with. 
+        I ensured that the clock was set to the current time and was keeping track of time even after I removed it from power. With the clock set, I moved it to my main sketch.
+        <br>
+        <br>
+        While piecing everything together, I thought my code was fine, and to some extent, it was. When the clock hit a certain time, the sleep alarm and LED would play/turn on, and when the clock hit the end of the sleeping period, 
+        the wake-up alarm and LED would play/turn off. However, during the sleeping period, the LED would not respond to the remote buttons. As I was debugging this error, 
+        I jumped to a lot of conclusions. First I thought I misplaced a wire, then I thought the remote suddenly didn’t work anymore, then I thought the IR remote library was 
+        incompatible with the real-time clock library. I spent a long time debugging and hoping it wasn’t my last suspicion about the issue. But since nothing I did was working, 
+        I decided to look again at the conditional that would trigger the start of my sleeping period. After looking at the code, I found out that I set the conditional to trigger the behavior of my nightlight at a very specific time
+         but not allow it to function during a range of time, which is what I initially wanted. So after a quick fix and some more testing, everything worked!! 
+      </p>
+      <br>
+      <img src="final-media/hcde439-final-prototype.JPG" />
+      <p>For the enclosure, I decided to deviate from my initial sketch and have the star cutouts facing diagonally to the wall to help project the shapes better. For the remaining enclosing walls, 
+        I made them too small, and I couldn’t fit the clock and the remote sensor into the enclosure without risking some wires being dislodged. 
+        I also tried to fit the breadboard above the Arduino within the enclosure and created a ledge for the breadboard to rest on, but I was worried about the ledge being too unstable.
+        <br>
+        <br>
+        Testing this prototype revealed that the diagonal wall for the star projections did not define their shape at all and rather if the cutouts faced the wall head-on, I would get much clearer shapes. 
+        As I feared, the ledge holding the breadboard collapsed, and I need a different way to store the breadboard and Arduino. 
+        Something I found out was that the status light on the real-time clock is super bright, and I need a way for it to be fully covered.
+      </p>
+      <br>
+      <div class="header">
+        <img src="final-media/hcde439-final-enclosure.JPG" />
+        <img src="final-media/hcde439-final-outside.JPG" />
+      </div>
+      <p>The prototype that I ended up with was a folding box. It could unfold to reveal the Arduino, breadboard, and wirings if I needed to fix anything on my circuit. 
+        Once I was done, I could fold the box again to create the nightlight. For the orientation of the breadboard and Arduino, 
+        I figured that since it couldn’t go vertically stacked and I no longer had the opening of light coming through the top, 
+        I’d lay the circuit on its side and support it with other cardboard pieces to create a tighter enclosure for the breadboard and Arduino within the box. 
+        For safety, I taped as many wires as I could to the floor of the box to make sure it wouldn’t move.
+      </p>
+      <br>
+      <div class="header">
+        <img src="final-media/hcde439-final-operation-night.jpeg" />
+        <img src="final-media/hcde439-final-operation-day.jpeg" />
+      </div>
+      <p>Once the enclosure was finished, I let myself live with my new nightlight and alarm to make sure it was working properly. Luckily for me, it was! 
+        And I now have a new nightlight and alarm (which have grown annoying, but I suppose that means they’re doing their job).
+      </p>
     </div>
   </body>
 </html>
