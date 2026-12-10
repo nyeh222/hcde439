@@ -28,8 +28,8 @@
       <br>
       <h3>Bill of Materials</h3>
       <ul>
-        <li>IR Remote control & IR Receiver Module (for changing color and sensing button presses)</li>
-        <li>DS1307 RTC module (for keeping track of time)</li>
+        <li>IR Remote control & IR Receiver Module (for changing LED color and sensing button presses)</li>
+        <li>DS1307 RTC module (for keeping track of time to trigger the buzzer and LED)</li>
         <li>1 RGB LED (for the night light)</li>
         <li>1 Passive buzzer (for alarm sounds)</li>
         <li>3 330 ohm resistors (for current-limiting)</li>
@@ -40,31 +40,48 @@
       <br>
       <h3>Schematics and Diagrams</h3>
       <img src="final-media/hcde439-final-schematic.jpeg" />
-      <p>Starry night acts as a night light for my room and as an alarm for when I should sleep and wake up/get up from bed as I tend to linger in my bed before I sleep and when I wake up. 
-         Using the real time clock, starry night plays a tune and turns on the night light at the start of the night cycle and plays another tune and turns off the light at the end of the night cycle. 
-         During the night cycle, I can change the color of the light with a remote.
+      <p> This is my schematic for the Starry Night. The RGB LED is represented by the 3 LEDs on the schematic even though it's just 1 LED.
+        Each color is connected to a PWM pin (6, 5, and 3 in the schematic) to be able to control the brightness of each color. 
+        The buzzer is connected to a digital pin. The IR receiver is connected to a digital pin to send input signals to the Arduino, it is also connected to 5Vpower and ground.
+        The RTC is connected to power, ground, A4, and A5 pins. The A4 and A5 are for the SDA and SCL lines.
+        <br>
+        I had debated whether or not to use 2 RGB LEDs instead of 1, but after testing it with just 1 LED, I found it bright enough to be a nightlight for my room.
       </p>
       <br>
       <img src="final-media/hcde439-final-components.jpeg" />
-      <p>Starry night acts as a night light for my room and as an alarm for when I should sleep and wake up/get up from bed as I tend to linger in my bed before I sleep and when I wake up. 
-         Using the real time clock, starry night plays a tune and turns on the night light at the start of the night cycle and plays another tune and turns off the light at the end of the night cycle. 
-         During the night cycle, I can change the color of the light with a remote.
+      <p> After looking through the datasheets for my components, I found that only the RGB LED needed resistors. So after calculating the resistor value each color needed (with Ohm's Law and Kirchhoff's Laws),
+        I found out that the red LED needed a 150 ohm resistor and the green and blue LEDs needed a 90 ohm resistor. But since I didn't have a 150 ohm and 90 ohm resistor, 
+        I used the 220 ohm resistor which was the closest value I had.
+        <br>
+        <br>
+        For the buzzer, I noted that it needed 3V-5V power to operate. Since I'm using a 5V power supply, it'll work fine.
+        For the RTC, I watched some tutorials about how to use it and what each pin is and noted them down. GND is the ground pin, VCC is the power pin,
+        the SDA is the data input line, and the SCL is the clock input line. While the Arduino didn't have SDA and SCL labeled on the pins,
+        it's built into the A4 and A5 pins respectively. The SQW pin is used for the square wave output, but since I'm not using the output, I ignored it.
       </p>
       <br>
       <img src="final-media/hcde439-final-remote.jpeg" />
-      <p>Starry night acts as a night light for my room and as an alarm for when I should sleep and wake up/get up from bed as I tend to linger in my bed before I sleep and when I wake up. 
-         Using the real time clock, starry night plays a tune and turns on the night light at the start of the night cycle and plays another tune and turns off the light at the end of the night cycle. 
-         During the night cycle, I can change the color of the light with a remote.
+      <p>For the IR receiver, the G is the ground pin, the R is the power pin, and the Y is the data out pin. For the remote button unique codes,
+        after the circuit was built and I initialized the IR receiver, I tested each button and recorded their unique codes.
       </p>
       <br>
       <h3>Circuit and Wiring</h3>
       <img src="final-media/hcde439-final-wiring.JPG" height="400"/>
-      <p>Starry night acts as a night light for my room and as an alarm for when I should sleep and wake up/get up from bed as I tend to linger in my bed before I sleep and when I wake up. 
-         Using the real time clock, starry night plays a tune and turns on the night light at the start of the night cycle and plays another tune and turns off the light at the end of the night cycle. 
-         During the night cycle, I can change the color of the light with a remote.
+      <p>For the actually circuit I built, I used the mini breadboard so that my device would be more compact and portable.
+        For the IR receiver and RTC, I used male-to-female jumper wires to connect them to the Arduino (for sensing or input) and to the mini breadboard (for power and ground which goes back into the arduino).
       </p>
       <br>
       <h3>Code</h3>
+      <div>
+      <img src="final-media/hcde439-final-state.jpeg" height="400" style="float: left; margin-right: 20px;"/>
+      <p> For the behavior of my code, the main function of the code relies on the real-time clock as the conditional to 
+        trigger the light, the buzzer, and allow the IR receiver to function.
+        So once it the clocks reaches midnight, the buzzer will play the night melody and turn the LED on to the color white. 
+        After the melody finishes, the LED will stay on and can now be changed by the IR remote. After 10 hours have passed and 
+        the clock reaches 10 am, the buzzer will play the day melody and turn the LED off.
+      </p>
+      </div>
+      <br>
       <button type="button" class="collapsible">Arduino Sketch Code</button>
       <div class="content">
         <p>
@@ -364,13 +381,6 @@ void loop() {
       </script>
       <br>
       <br>
-      <h3>Technical Write Up</h3>
-      <p>Starry night acts as a night light for my room and as an alarm for when I should sleep and wake up/get up from bed as I tend to linger in my bed before I sleep and when I wake up. 
-         Using the real time clock, starry night plays a tune and turns on the night light at the start of the night cycle and plays another tune and turns off the light at the end of the night cycle. 
-         During the night cycle, I can change the color of the light with a remote.
-      </p>
-      <br>
-      <br>
       <h2>Process</h2>
       <img src="final-sketch.jpg" />
       <p>When brainstorming ideas for the final project, I thought of all kinds of things such as an ingredient tracker, chore tracker, snack tracker, 
@@ -457,6 +467,35 @@ void loop() {
       </div>
       <p>Once the enclosure was finished, I let myself live with my new nightlight and alarm to make sure it was working properly. Luckily for me, it was! 
         And I now have a new nightlight and alarm (which have grown annoying, but I suppose that means they’re doing their job).
+      </p>
+      <br>
+      <h2> References</h2>
+      <p>
+        RGB LED:
+        <ul>
+          <li><a href="https://cdn.sparkfun.com/assets/8/a/f/e/8/YSL-R596CR4G3B5W-F12.pdf">RGB LED Datasheet</a></li>
+        </ul>
+        Buzzer:
+        <ul>
+          <li><a href="https://www.build-electronic-circuits.com/arduino-buzzer/">Buzzer Tutorial</a></li>
+          <li><a href="https://www.addicore.com/products/passive-buzzer">Buzzer Details</a></li>
+        </ul>
+        IR Remote:
+        <ul>
+          <li><a href="https://myenterprised.com/mods/model-remodel/arduino/remote-control/">IR Remote Tutorial and Example</a></li>
+          <li><a href="https://github.com/Arduino-IRremote/Arduino-IRremote?tab=readme-ov-file#timer-and-pin-usage">IR Remote Library</a></li>
+        </ul>
+        RTC:
+        <ul>
+          <li><a href="https://github.com/cvmanjoo/RTC/tree/master">RTC Library</a></li>
+          <li><a href="https://www.youtube.com/watch?v=6fSgAO36IfI">RTC Tutorial 1</a></li>
+          <li><a href="https://www.youtube.com/watch?v=KgqMOPErWjk">RTC Tutorial 2</a></li>
+        </ul>
+        Buzzer Melody Music Sheets:
+        <ul>
+          <li><a href="https://musescore.com/user/33501277/scores/10045444?srsltid=AY6E960oQpQhukYeZQlatQ0bSBGoWUq_ZKz9vIUKtuNVRPHf2yKte5TJ">Song of Healing (Used for night melody)</a></li>
+          <li><a href="https://musescore.com/user/33501277/scores/17289703">Prelude of Light (Used for day melody)</a></li>
+        </ul>
       </p>
     </div>
   </body>
